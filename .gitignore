@@ -15,6 +15,12 @@
 # Terraform plans
 *.tfplan
 tfplan
+tfplan-*
+tfplan.*
+
+# Terraform state backups (may contain secrets)
+terraform-state-backup-*.json
+*.tfstate.json
 
 # Sensitive files
 .env

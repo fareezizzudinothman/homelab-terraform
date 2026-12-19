@@ -8,12 +8,21 @@ locals {
     users = [
       "default",
       {
-        name                = var.ssh_username
-        groups              = ["sudo"]
-        shell               = "/bin/bash"
-        sudo                = "ALL=(ALL) NOPASSWD:ALL"
-        lock_passwd         = true
-        ssh_authorized_keys = [trimspace(file(pathexpand(var.ssh_public_key_path)))]
+        name        = var.ssh_username
+        groups      = ["sudo"]
+        shell       = "/bin/bash"
+        sudo        = "ALL=(ALL) NOPASSWD:ALL"
+        lock_passwd = true
+        ssh_authorized_keys = [
+          "${join(
+            " ",
+            slice(
+              split(" ", trimspace(file(pathexpand(var.ssh_public_key_path)))),
+              0,
+              2
+            )
+          )} fareezizzudin.othman@gmail.com"
+        ]
       }
     ]
 
@@ -46,6 +55,11 @@ resource "proxmox_virtual_environment_file" "ansible_userdata" {
   source_raw {
     file_name = "homelab-bootstrap-ansible.yaml"
     data      = local.ansible_userdata
+  }
+
+  lifecycle {
+    prevent_destroy = true
+    ignore_changes  = [source_raw]
   }
 }
 
@@ -113,5 +127,9 @@ resource "proxmox_virtual_environment_vm" "ansible" {
     }
 
     user_data_file_id = proxmox_virtual_environment_file.ansible_userdata.id
+  }
+
+  lifecycle {
+    prevent_destroy = true
   }
 }
